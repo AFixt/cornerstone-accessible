@@ -14,6 +14,9 @@ function syncField(field) {
     // Fields that share a message, such as a price range: it is about the empty ones, if any
     const empty = controls.filter(control => control.required && !control.value);
     const invalid = hasError ? [].concat(empty.length ? empty : controls) : [];
+    // A container that is not itself a form field groups separate fields under one message. With
+    // several of them empty it holds the text for only one, and nothing says which.
+    const unattributed = empty.length > 1 && !field.classList.contains('form-field');
 
     if (message && !message.id) {
         messageCount += 1;
@@ -35,7 +38,7 @@ function syncField(field) {
         const invalidTarget = control.type === 'radio' ? control.closest('[role="radiogroup"]') : control;
 
         if (isInvalid) {
-            const messageId = message && !ids.includes(message.id) ? message.id : '';
+            const messageId = message && !unattributed ? message.id : '';
 
             if (messageId) ids.push(messageId);
             control.setAttribute('data-error-id', messageId);

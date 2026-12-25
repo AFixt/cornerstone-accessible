@@ -58,21 +58,27 @@ describe('form error attributes', () => {
         expect(get('#max').getAttribute('aria-invalid')).toEqual('true');
     });
 
-    it('should keep a link to the message that the theme set itself', async () => {
-        document.body.innerHTML = `<div class="form-field"><input id="title" aria-describedby="title-msg">
-            <span id="title-msg" class="form-inlineMessage">Enter a title</span></div>`;
-        const field = get('.form-field');
-        field.classList.add('form-field--error');
+    it('should not say which field a shared message is about when several are empty', async () => {
+        document.body.innerHTML = `<fieldset><input id="min" required aria-describedby="min-hint">
+            <input id="max" required><div class="form-inlineMessage">Max. price is required.</div></fieldset>`;
+        get('fieldset').classList.add('form-field--error');
         await tick();
 
-        expect(get('#title').getAttribute('aria-invalid')).toEqual('true');
-        expect(get('#title').getAttribute('aria-describedby')).toEqual('title-msg');
+        expect(get('#min').getAttribute('aria-invalid')).toEqual('true');
+        expect(get('#max').getAttribute('aria-invalid')).toEqual('true');
+        expect(get('#min').getAttribute('aria-describedby')).toEqual('min-hint');
+        expect(get('#max').hasAttribute('aria-describedby')).toBe(false);
+    });
 
-        field.classList.remove('form-field--error');
+    it('should link the message of one field with several empty controls', async () => {
+        document.body.innerHTML = `<div class="form-field"><select id="month" required><option value=""></option></select>
+            <select id="day" required><option value=""></option></select>
+            <span class="form-inlineMessage">Choose a date</span></div>`;
+        get('.form-field').classList.add('form-field--error');
         await tick();
 
-        expect(get('#title').hasAttribute('aria-invalid')).toBe(false);
-        expect(get('#title').getAttribute('aria-describedby')).toEqual('title-msg');
+        expect(get('#month').getAttribute('aria-describedby')).toEqual(get('.form-inlineMessage').id);
+        expect(get('#day').getAttribute('aria-describedby')).toEqual(get('.form-inlineMessage').id);
     });
 
     it('should mark the radio group rather than each radio button', async () => {
