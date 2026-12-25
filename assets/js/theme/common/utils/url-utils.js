@@ -1,5 +1,9 @@
 import Url from 'url';
 
+// Brackets stay literal in names such as `brand[]`
+const encodeKey = (key) => encodeURIComponent(key).replace(/%5B/g, '[').replace(/%5D/g, ']');
+const decodeFormValue = (value) => decodeURIComponent(value.replace(/\+/g, ' '));
+
 const urlUtils = {
     getUrl: () => `${window.location.pathname}${window.location.search}`,
 
@@ -34,11 +38,11 @@ const urlUtils = {
 
                     for (ndx in queryData[key]) {
                         if (queryData[key].hasOwnProperty(ndx)) {
-                            out += `&${key}=${queryData[key][ndx]}`;
+                            out += `&${encodeKey(key)}=${encodeURIComponent(queryData[key][ndx])}`;
                         }
                     }
                 } else {
-                    out += `&${key}=${queryData[key]}`;
+                    out += `&${encodeKey(key)}=${encodeURIComponent(queryData[key])}`;
                 }
             }
         }
@@ -46,11 +50,12 @@ const urlUtils = {
         return out.substring(1);
     },
 
+    // Takes the `name=value` pairs of a serialized form and returns them decoded
     parseQueryParams: (queryData) => {
         const params = {};
 
         for (let i = 0; i < queryData.length; i++) {
-            const temp = queryData[i].split('=');
+            const temp = queryData[i].split('=').map(decodeFormValue);
 
             if (temp[0] in params) {
                 if (Array.isArray(params[temp[0]])) {
