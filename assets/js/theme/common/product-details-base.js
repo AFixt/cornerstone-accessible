@@ -325,13 +325,16 @@ export default class ProductDetailsBase {
      */
     getTabRequests() {
         if (window.location.hash && window.location.hash.indexOf('#tab-') === 0) {
-            const $activeTab = $('.tabs').has(`[href='${window.location.hash}']`);
-            const $tabContent = $(`${window.location.hash}`);
+            const { hash } = window.location;
+            // Compare the hash as text and look it up as an id, so it is never parsed as a selector
+            const $tabLink = $('.tabs [href]').filter((_, link) => link.getAttribute('href') === hash);
+            const $activeTab = $('.tabs').has($tabLink);
+            const $tabContent = $(document.getElementById(hash.slice(1)));
 
             if ($activeTab.length > 0) {
                 $activeTab.find('.tab')
                     .removeClass('is-active')
-                    .has(`[href='${window.location.hash}']`)
+                    .has($tabLink)
                     .addClass('is-active');
 
                 $tabContent.addClass('is-active')
