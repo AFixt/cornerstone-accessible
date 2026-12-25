@@ -58,6 +58,42 @@ describe('form error attributes', () => {
         expect(get('#max').getAttribute('aria-invalid')).toEqual('true');
     });
 
+    it('should keep a link to the message that the theme set itself', async () => {
+        document.body.innerHTML = `<div class="form-field"><input id="title" aria-describedby="title-msg">
+            <span id="title-msg" class="form-inlineMessage">Enter a title</span></div>`;
+        const field = get('.form-field');
+        field.classList.add('form-field--error');
+        await tick();
+
+        expect(get('#title').getAttribute('aria-invalid')).toEqual('true');
+        expect(get('#title').getAttribute('aria-describedby')).toEqual('title-msg');
+
+        field.classList.remove('form-field--error');
+        await tick();
+
+        expect(get('#title').hasAttribute('aria-invalid')).toBe(false);
+        expect(get('#title').getAttribute('aria-describedby')).toEqual('title-msg');
+    });
+
+    it('should mark the radio group rather than each radio button', async () => {
+        document.body.innerHTML = `<div class="form-field" role="radiogroup">
+            <input type="radio" name="size" id="small"><input type="radio" name="size" id="large">
+            <span class="form-inlineMessage">Pick a size</span></div>`;
+        const field = get('.form-field');
+        field.classList.add('form-field--error');
+        await tick();
+
+        expect(field.getAttribute('aria-invalid')).toEqual('true');
+        expect(get('#small').hasAttribute('aria-invalid')).toBe(false);
+        expect(get('#small').getAttribute('aria-describedby')).toEqual(get('.form-inlineMessage').id);
+
+        field.classList.remove('form-field--error');
+        await tick();
+
+        expect(field.hasAttribute('aria-invalid')).toBe(false);
+        expect(get('#small').hasAttribute('aria-describedby')).toBe(false);
+    });
+
     it('should leave a field it never marked alone', async () => {
         document.body.innerHTML = '<div class="form-field"><input id="own" aria-invalid="true" aria-describedby="x"></div>';
         get('.form-field').classList.add('form-field--success');

@@ -91,6 +91,30 @@ function createLoadingOverlay($modal) {
     return $loadingOverlay;
 }
 
+const focusableSelector = 'a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Focus the nearest control around an opener that is now hidden or disabled. Trying each one and
+ * checking where focus went leaves it to the browser to say what can take it.
+ * @param {HTMLElement} opener
+ * @param {HTMLElement} modal The dialog being closed, whose own controls are no use
+ */
+function focusNear(opener, modal) {
+    if (opener === document.body) return;
+
+    for (let area = opener.parentElement; area && area !== document.body; area = area.parentElement) {
+        const found = Array.from(area.querySelectorAll(focusableSelector)).some(candidate => {
+            if (modal.contains(candidate) || candidate.closest('[aria-hidden="true"]')) return false;
+
+            candidate.focus({ preventScroll: true });
+
+            return document.activeElement === candidate;
+        });
+
+        if (found) return;
+    }
+}
+
 /**
  * Require foundation.reveal
  * Decorate foundation.reveal with additional methods
@@ -228,10 +252,27 @@ export class Modal {
     releaseFocus() {
         if (this.focusTrap) this.focusTrap.deactivate();
 
-        if (this.$preModalFocusedEl) this.$preModalFocusedEl.trigger('focus');
+        this.focusOpener();
 
         // The opener cannot take focus: do not leave it in a modal that is about to be hidden
         if (this.$modal[0].contains(document.activeElement)) document.activeElement.blur();
+    }
+
+    /**
+     * Focus the control that opened the modal, or the nearest one to it if it can't take focus
+     */
+    focusOpener() {
+        const opener = this.$preModalFocusedEl && this.$preModalFocusedEl[0];
+
+        if (!opener) return;
+
+        this.$preModalFocusedEl.trigger('focus');
+
+        const { activeElement, body } = document;
+        const lost = activeElement === body || this.$modal[0].contains(activeElement);
+
+        // Only step in when focus would be lost: never take it from somewhere else on the page
+        if (activeElement !== opener && lost) focusNear(opener, this.$modal[0]);
     }
 
     onModalClose() {
@@ -243,14 +284,19 @@ export class Modal {
 
         if (this.focusTrap) this.focusTrap.deactivate();
 
-        if (this.$preModalFocusedEl) this.$preModalFocusedEl.trigger('focus');
+        this.focusOpener();
 
         this.$preModalFocusedEl = null;
     }
 
     onModalOpen() {
-        // Remember the opener now: the modal can be closed before it has finished opening
-        if (!this.$preModalFocusedEl) this.$preModalFocusedEl = $(document.activeElement);
+        // Remember the opener now: the modal can be closed before it has finished opening. The body,
+        // or a control in another dialog, is no place to return to; setupFocusTrap looks again later.
+        const $active = $(document.activeElement);
+
+        if (!this.$preModalFocusedEl && !$active.is('body') && !$active.closest('[data-reveal]').length) {
+            this.$preModalFocusedEl = $active;
+        }
 
         $('body').addClass(bodyActiveClass);
     }

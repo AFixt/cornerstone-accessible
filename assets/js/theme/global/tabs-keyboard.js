@@ -1,5 +1,5 @@
 const STEPS = { ArrowLeft: -1, ArrowRight: 1 };
-const TAB_SELECTOR = '[data-tab] [role="tab"]';
+const TAB_LINK_SELECTOR = '[data-tab] > * > a';
 
 /**
  * Left and Right arrows select the previous or next tab and show its panel.
@@ -10,7 +10,7 @@ const TAB_SELECTOR = '[data-tab] [role="tab"]';
  * Foundation's delegated handler, which stays.
  */
 function onTabKeydown(event) {
-    const tab = event.target.closest && event.target.closest(TAB_SELECTOR);
+    const tab = event.target.closest && event.target.closest(TAB_LINK_SELECTOR);
 
     if (!tab) return;
 
@@ -18,7 +18,8 @@ function onTabKeydown(event) {
 
     const step = STEPS[event.key];
 
-    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    // Arrow keys belong to the tab pattern only; a tab link without the role keeps its native keys
+    if (tab.getAttribute('role') !== 'tab' || !step || event.altKey || event.ctrlKey || event.metaKey) return;
 
     const tabs = Array.from(tab.closest('[data-tab]').querySelectorAll('[role="tab"]'));
     const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];

@@ -27,19 +27,22 @@ function syncField(field) {
         // Leave alone a field that was never marked here
         if (!isInvalid && errorId === undefined) return;
 
+        // Only the id added here is ever taken out again: what the theme set itself stays
         const ids = (control.getAttribute('aria-describedby') || '')
             .split(' ')
             .filter(id => id && id !== errorId);
+        // A radio does not support aria-invalid: its radio group does
+        const invalidTarget = control.type === 'radio' ? control.closest('[role="radiogroup"]') : control;
 
         if (isInvalid) {
-            const messageId = message ? message.id : '';
+            const messageId = message && !ids.includes(message.id) ? message.id : '';
 
             if (messageId) ids.push(messageId);
             control.setAttribute('data-error-id', messageId);
-            control.setAttribute('aria-invalid', 'true');
+            if (invalidTarget) invalidTarget.setAttribute('aria-invalid', 'true');
         } else {
             control.removeAttribute('data-error-id');
-            control.removeAttribute('aria-invalid');
+            if (invalidTarget) invalidTarget.removeAttribute('aria-invalid');
         }
 
         if (ids.length) {

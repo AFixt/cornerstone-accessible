@@ -39,10 +39,22 @@ describe('keyboard and focus', () => {
             expect(get('.navUser-action--languageSelector').getAttribute('aria-expanded')).toEqual('false');
             expect(document.activeElement).toBe(get('#elsewhere'));
         });
+
+        it('should leave a closed dropdown closed', () => {
+            const trigger = get('.navUser-action--languageSelector');
+            const clicked = jest.fn();
+            trigger.setAttribute('aria-expanded', 'false');
+            $(trigger).on('click', clicked);
+            escape();
+
+            expect(clicked).not.toHaveBeenCalled();
+        });
     });
 
     describe('tabs', () => {
-        const press = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        const press = (key, modifiers = {}) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+            key, bubbles: true, cancelable: true, ...modifiers,
+        }));
         const clicked = jest.fn();
 
         beforeAll(() => tabsKeyboard());
@@ -75,6 +87,29 @@ describe('keyboard and focus', () => {
             press(key);
 
             expect(handler).not.toHaveBeenCalled();
+        });
+
+        it.each(['altKey', 'ctrlKey', 'metaKey'])('should ignore an arrow pressed with %s', (modifier) => {
+            get('#one').focus();
+
+            expect(press('ArrowLeft', { [modifier]: true })).toBe(true);
+            expect(document.activeElement.id).toEqual('one');
+        });
+
+        it('should not run a handler bound to a tab link without a role, or take its arrows', () => {
+            document.body.innerHTML = `<ul data-tab>
+                <li><a id="description" href="#a">Description</a></li>
+                <li><a id="warranty" href="#b">Warranty</a></li>
+            </ul>`;
+            const handler = jest.fn();
+            $('#warranty').on('keydown', handler);
+            get('#warranty').focus();
+
+            expect(press('ArrowLeft')).toBe(true);
+            press('Tab');
+
+            expect(handler).not.toHaveBeenCalled();
+            expect(document.activeElement.id).toEqual('warranty');
         });
     });
 
@@ -143,6 +178,47 @@ describe('keyboard and focus', () => {
             reveal.close();
 
             expect(get('#dialog').contains(document.activeElement)).toBe(false);
+        });
+
+        it('should return to the page when a dialog is opened from a dialog', () => {
+            document.body.insertAdjacentHTML('beforeend', '<div id="alert" data-reveal><button>OK</button></div>');
+            const alert = new Modal($('#alert'));
+            modal.onModalOpen();
+            get('#close').focus();
+            // The button that opens the second dialog is disabled by then, so focus is on the body
+            get('#close').blur();
+            alert.onModalOpen();
+            modal.onModalClosed();
+            alert.setupFocusTrap();
+            get('#alert button').focus();
+            alert.releaseFocus();
+
+            expect(document.activeElement.id).toEqual('opener');
+        });
+
+        it('should not remember a control in another dialog as the opener', () => {
+            document.body.insertAdjacentHTML('beforeend', '<div id="alert" data-reveal></div>');
+            const alert = new Modal($('#alert'));
+            get('#close').focus();
+            alert.onModalOpen();
+
+            expect(alert.$preModalFocusedEl).toBeNull();
+        });
+
+        it.each([
+            ['before the dialog is hidden', () => { get('#close').focus(); reveal.close(); }],
+            ['after a click on the background', () => { document.activeElement.blur(); modal.onModalClosed(); }],
+        ])('should focus a nearby control when the opener is disabled, %s', (_, closeDialog) => {
+            get('#opener').insertAdjacentHTML('beforebegin', '<div><span></span></div>');
+            get('span').append(get('#opener'));
+            get('span').insertAdjacentHTML('afterend', '<button id="nearby">Nearby</button>');
+            get('#opener').focus();
+            modal.onModalOpen();
+            get('#opener').blur();
+            get('#opener').disabled = true;
+            closeDialog();
+
+            expect(document.activeElement.id).toEqual('nearby');
         });
     });
 });
