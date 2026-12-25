@@ -8,12 +8,17 @@ export default function () {
     const $quickSearchForms = $('[data-quick-search-form]');
     const $quickSearchExpand = $('#quick-search-expand');
     const $searchQuery = $quickSearchForms.find('[data-search-quick]');
+    let $opener = $quickSearchExpand;
     const stencilDropDownExtendables = {
         hide: () => {
             $quickSearchExpand.attr('aria-expanded', false);
-            $searchQuery.trigger('blur');
+            // Focus inside the panel would be lost when it closes: give it back to the opener
+            if ($(document.activeElement).closest('#quickSearch').length) {
+                $opener.trigger('focus');
+            }
         },
         show: (event) => {
+            $opener = $(event.currentTarget);
             $quickSearchExpand.attr('aria-expanded', true);
             $searchQuery.trigger('focus');
             event.stopPropagation();

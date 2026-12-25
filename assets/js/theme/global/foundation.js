@@ -3,10 +3,12 @@ import 'foundation-sites/js/foundation/foundation.dropdown';
 import 'foundation-sites/js/foundation/foundation.reveal';
 import 'foundation-sites/js/foundation/foundation.tab';
 // eslint-disable-next-line import/no-cycle
-import modalFactory from './modal';
+import modalFactory, { releaseFocusOnClose } from './modal';
 import revealCloseFactory from './reveal-close';
 
 export default function ($element) {
+    releaseFocusOnClose(window.Foundation.libs.reveal);
+
     $element.foundation({
         dropdown: {
             // specify the class used for active dropdowns
