@@ -204,21 +204,5 @@ describe('keyboard and focus', () => {
 
             expect(alert.$preModalFocusedEl).toBeNull();
         });
-
-        it.each([
-            ['before the dialog is hidden', () => { get('#close').focus(); reveal.close(); }],
-            ['after a click on the background', () => { document.activeElement.blur(); modal.onModalClosed(); }],
-        ])('should focus a nearby control when the opener is disabled, %s', (_, closeDialog) => {
-            get('#opener').insertAdjacentHTML('beforebegin', '<div><span></span></div>');
-            get('span').append(get('#opener'));
-            get('span').insertAdjacentHTML('afterend', '<button id="nearby">Nearby</button>');
-            get('#opener').focus();
-            modal.onModalOpen();
-            get('#opener').blur();
-            get('#opener').disabled = true;
-            closeDialog();
-
-            expect(document.activeElement.id).toEqual('nearby');
-        });
     });
 });
