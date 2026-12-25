@@ -222,6 +222,18 @@ export class Modal {
         this.focusTrap.activate();
     }
 
+    /**
+     * Move focus back to the control that opened the modal, while the modal is still exposed
+     */
+    releaseFocus() {
+        if (this.focusTrap) this.focusTrap.deactivate();
+
+        if (this.$preModalFocusedEl) this.$preModalFocusedEl.trigger('focus');
+
+        // The opener cannot take focus: do not leave it in a modal that is about to be hidden
+        if (this.$modal[0].contains(document.activeElement)) document.activeElement.blur();
+    }
+
     onModalClose() {
         $('body').removeClass(bodyActiveClass);
     }
@@ -237,6 +249,9 @@ export class Modal {
     }
 
     onModalOpen() {
+        // Remember the opener now: the modal can be closed before it has finished opening
+        if (!this.$preModalFocusedEl) this.$preModalFocusedEl = $(document.activeElement);
+
         $('body').addClass(bodyActiveClass);
     }
 
@@ -251,6 +266,28 @@ export class Modal {
 
         restrainContentHeight(this.$content);
     }
+}
+
+/**
+ * Foundation hides a modal from assistive technology before any of its close events fire, so the
+ * only place to move focus out in time is ahead of its `close` method.
+ * @param {Object} reveal Foundation's reveal library
+ */
+export function releaseFocusOnClose(reveal) {
+    if (reveal.releasesFocus) return;
+
+    const close = reveal.close;
+
+    Object.assign(reveal, {
+        releasesFocus: true,
+        close(...args) {
+            const modal = $(document.activeElement).closest('[data-reveal]').data('modalInstance');
+
+            if (modal) modal.releaseFocus();
+
+            return close.apply(this, args);
+        },
+    });
 }
 
 /**

@@ -1,0 +1,148 @@
+import dropdownEscape from '../../../theme/global/dropdown-escape';
+import tabsKeyboard from '../../../theme/global/tabs-keyboard';
+import quickSearch from '../../../theme/global/quick-search';
+import { Modal, releaseFocusOnClose } from '../../../theme/global/modal';
+
+const escape = () => $(document.activeElement).trigger($.Event('keyup', { which: 27 }));
+
+const get = (selector) => document.querySelector(selector);
+
+describe('keyboard and focus', () => {
+    describe('currency and language dropdowns', () => {
+        beforeAll(() => dropdownEscape());
+
+        beforeEach(() => {
+            document.body.innerHTML = `
+                <ul><li>
+                    <a class="navUser-action--languageSelector" href="#" aria-expanded="true">Language</a>
+                    <ul><li><a id="option" href="#fr">fr</a></li></ul>
+                </li></ul>
+                <button id="elsewhere">Elsewhere</button>`;
+            $('.navUser-action--languageSelector').on('click', event => {
+                event.preventDefault();
+                $(event.currentTarget).attr('aria-expanded', 'false');
+            });
+        });
+
+        it('should close on Escape and return focus to the trigger', () => {
+            get('#option').focus();
+            escape();
+
+            expect(get('.navUser-action--languageSelector').getAttribute('aria-expanded')).toEqual('false');
+            expect(document.activeElement).toBe(get('.navUser-action--languageSelector'));
+        });
+
+        it('should close without moving focus that is elsewhere', () => {
+            get('#elsewhere').focus();
+            escape();
+
+            expect(get('.navUser-action--languageSelector').getAttribute('aria-expanded')).toEqual('false');
+            expect(document.activeElement).toBe(get('#elsewhere'));
+        });
+    });
+
+    describe('tabs', () => {
+        const press = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        const clicked = jest.fn();
+
+        beforeAll(() => tabsKeyboard());
+
+        beforeEach(() => {
+            document.body.innerHTML = `<ul data-tab role="tablist">
+                <li><a id="one" role="tab" href="#a">One</a></li>
+                <li><a id="two" role="tab" href="#b">Two</a></li>
+            </ul>`;
+            $('[role="tab"]').on('click', event => clicked(event.currentTarget.id));
+        });
+
+        it.each([
+            ['one', 'ArrowRight', 'two'],
+            ['two', 'ArrowRight', 'one'],
+            ['one', 'ArrowLeft', 'two'],
+            ['two', 'ArrowLeft', 'one'],
+        ])('should move from %s with %s and select %s', (from, key, to) => {
+            get(`#${from}`).focus();
+            press(key);
+
+            expect(document.activeElement.id).toEqual(to);
+            expect(clicked).toHaveBeenCalledWith(to);
+        });
+
+        it.each(['ArrowRight', 'Tab'])('should not run a handler bound to the tab itself for %s', (key) => {
+            const handler = jest.fn();
+            $('#one').on('keydown', handler);
+            get('#one').focus();
+            press(key);
+
+            expect(handler).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('quick search', () => {
+        beforeEach(() => {
+            document.body.innerHTML = `
+                <button id="quick-search-expand" data-search="quickSearch">Search</button>
+                <div id="quickSearch"><form data-quick-search-form><input data-search-quick></form></div>
+                <a id="elsewhere" href="#x">Elsewhere</a>`;
+            quickSearch();
+            get('#quick-search-expand').focus();
+            $('#quick-search-expand').trigger('click');
+        });
+
+        afterEach(() => $('body').off());
+
+        it('should return focus to the button that opened it on Escape', () => {
+            expect(document.activeElement).toBe(get('[data-search-quick]'));
+
+            escape();
+
+            expect(document.activeElement).toBe(get('#quick-search-expand'));
+        });
+
+        it('should not move focus that is outside the panel', () => {
+            get('#elsewhere').focus();
+            escape();
+
+            expect(document.activeElement).toBe(get('#elsewhere'));
+        });
+    });
+
+    describe('closing a dialog', () => {
+        let modal;
+        let focusedAtClose;
+        const reveal = {
+            close: () => {
+                focusedAtClose = document.activeElement.id;
+                return 'closed';
+            },
+        };
+
+        beforeAll(() => releaseFocusOnClose(reveal));
+
+        beforeEach(() => {
+            document.body.innerHTML = `
+                <button id="opener">Open</button>
+                <div id="dialog" data-reveal><button id="close">Close</button></div>`;
+            modal = new Modal($('#dialog'));
+            $('#dialog').data('modalInstance', modal);
+            get('#opener').focus();
+        });
+
+        it('should move focus to the opener before Foundation hides the dialog', () => {
+            modal.onModalOpen();
+            get('#close').focus();
+
+            expect(reveal.close()).toEqual('closed');
+            expect(focusedAtClose).toEqual('opener');
+        });
+
+        it('should not leave focus in the dialog when the opener is gone', () => {
+            modal.onModalOpen();
+            get('#opener').remove();
+            get('#close').focus();
+            reveal.close();
+
+            expect(get('#dialog').contains(document.activeElement)).toBe(false);
+        });
+    });
+});
