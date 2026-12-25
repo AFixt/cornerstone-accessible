@@ -326,10 +326,17 @@ export default class ProductDetailsBase {
     getTabRequests() {
         if (window.location.hash && window.location.hash.indexOf('#tab-') === 0) {
             const { hash } = window.location;
-            // Compare the hash as text and look it up as an id, so it is never parsed as a selector
-            const $tabLink = $('.tabs [href]').filter((_, link) => link.getAttribute('href') === hash);
+            // Compare the hash as text and look it up as an id, so it is never parsed as a selector.
+            // The browser percent-encodes the hash, so decode it to get the id.
+            let id = hash.slice(1);
+            try {
+                id = decodeURIComponent(id);
+            } catch (error) {
+                // Not valid percent-encoding: use the hash as it is
+            }
+            const $tabLink = $('.tabs [href^="#"]').filter((_, link) => link.hash === hash);
             const $activeTab = $('.tabs').has($tabLink);
-            const $tabContent = $(document.getElementById(hash.slice(1)));
+            const $tabContent = $(document.getElementById(id));
 
             if ($activeTab.length > 0) {
                 $activeTab.find('.tab')

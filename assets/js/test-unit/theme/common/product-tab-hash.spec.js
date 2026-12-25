@@ -1,7 +1,7 @@
 import ProductDetailsBase from '../../../theme/common/product-details-base';
 
 describe('getTabRequests', () => {
-    const ids = ['tab-description', 'tab-warranty', 'tab-size.chart', "tab-care's"];
+    const ids = ['tab-description', 'tab-warranty', 'tab-size.chart', "tab-care's", 'tab-détails', 'tab-%zz'];
 
     const openTab = (hash) => {
         window.history.pushState({}, '', `/product/${hash}`);
@@ -21,11 +21,35 @@ describe('getTabRequests', () => {
         $('.tab-content').first().addClass('is-active');
     });
 
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
     it.each(ids)('should open the tab for #%s', (id) => {
         openTab(`#${id}`);
 
         expect(activeTabs()).toEqual([`#${id}`]);
         expect(activeContent()).toEqual([id]);
+    });
+
+    it('should never pass the hash to jQuery as a selector', () => {
+        const jquery = window.$;
+        const selectors = [];
+        const find = jest.spyOn(jquery.fn, 'find');
+        const has = jest.spyOn(jquery.fn, 'has');
+        const spy = jest.fn((selector, context) => jquery(selector, context));
+        Object.assign(spy, jquery);
+        window.$ = spy;
+
+        openTab('#tab-warranty');
+        window.$ = jquery;
+
+        [spy, find, has].forEach((mock) => mock.mock.calls.forEach(([selector]) => {
+            if (typeof selector === 'string') selectors.push(selector);
+        }));
+        expect(selectors.length).toBeGreaterThan(0);
+        expect(selectors.filter((selector) => selector.includes('tab-warranty'))).toEqual([]);
+        expect(activeContent()).toEqual(['tab-warranty']);
     });
 
     it.each([
