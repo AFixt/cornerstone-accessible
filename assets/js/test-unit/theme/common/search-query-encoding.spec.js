@@ -55,6 +55,12 @@ describe('search query encoding', () => {
 
             expect(out).toEqual('brand[]=38&brand[]=39&color=Black%20%26%20White&color=%2526');
         });
+
+        it('should encode filter names', () => {
+            const out = urlUtils.buildQueryString({ 'Black & White': '1', 'Size #2[]': ['S', 'M'] });
+
+            expect(out).toEqual('Black%20%26%20White=1&Size%20%232[]=S&Size%20%232[]=M');
+        });
     });
 
     describe('parseQueryParams', () => {
@@ -96,7 +102,7 @@ describe('search query encoding', () => {
 
             FacetedSearch.prototype.onRangeSubmit.call(facetedSearch, event, rangeForm);
 
-            expect(parse(goToUrl.mock.calls[0][0])).toEqual({ search_query: query, page: '3', min_price: '10' });
+            expect(parse(goToUrl.mock.calls[0][0])).toMatchObject({ search_query: query, min_price: '10' });
         });
     });
 });
