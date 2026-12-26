@@ -374,17 +374,12 @@ class FacetedSearch {
     }
 
     onSortBySubmit(event, currentTarget) {
-        const url = Url.parse(window.location.href, true);
-        Object.assign(url.query, urlUtils.parseQueryParams($(currentTarget).serialize().split('&')));
-        delete url.query.page;
-
-        // Url object `query` is not a traditional JavaScript Object on all systems, clone it instead
-        const urlQueryParams = {};
-        Object.assign(urlQueryParams, url.query);
+        const params = urlUtils.parseQueryParams($(currentTarget).serialize().split('&'));
+        const search = urlUtils.replaceQueryParams(window.location.search, params);
 
         event.preventDefault();
 
-        urlUtils.goToUrl(Url.format({ pathname: url.pathname, search: urlUtils.buildQueryString(urlQueryParams) }));
+        urlUtils.goToUrl(Url.format({ pathname: window.location.pathname, search }));
     }
 
     onRangeSubmit(event, currentTarget) {
@@ -394,20 +389,16 @@ class FacetedSearch {
             return;
         }
 
-        const url = Url.parse(window.location.href, true);
-        const queryParams = urlUtils.parseQueryParams($(currentTarget).serialize().split('&'));
+        const params = urlUtils.parseQueryParams($(currentTarget).serialize().split('&'));
 
-        for (const key in queryParams) {
-            if (queryParams.hasOwnProperty(key)) {
-                url.query[key] = queryParams[key];
-            }
+        // The hidden search_query field only echoes the address, so keep one that cannot be decoded
+        if (urlUtils.hasUndecodableParam(window.location.search, 'search_query')) {
+            delete params.search_query;
         }
 
-        // Url object `query` is not a traditional JavaScript Object on all systems, clone it instead
-        const urlQueryParams = {};
-        Object.assign(urlQueryParams, url.query);
+        const search = urlUtils.replaceQueryParams(window.location.search, params);
 
-        urlUtils.goToUrl(Url.format({ pathname: url.pathname, search: urlUtils.buildQueryString(urlQueryParams) }));
+        urlUtils.goToUrl(Url.format({ pathname: window.location.pathname, search }));
     }
 
     onStateChange() {

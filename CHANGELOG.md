@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Draft
 - Handle the product tab hash in the page address safely as an id, and list `url` as a production dependency (AFPP-370) [#9](https://github.com/AFixt/cornerstone-accessible/pull/9)
 - Keep the search query unchanged when results are sorted or filtered by price (AFPP-371) [#8](https://github.com/AFixt/cornerstone-accessible/pull/8)
+- Go to page 1 after a price filter, and keep other filters in the address as written after a sort or a price filter (AFPP-374) [#11](https://github.com/AFixt/cornerstone-accessible/pull/11)
 
 ## 6.21.0 (07-21-2026)
 - Display featured promotion callouts on product listing pages (product cards and list view) and the PDP, gated by the new `show_featured_promotions` theme setting and the `featured_promotions` context [#2695](https://github.com/bigcommerce/cornerstone/pull/2695)
