@@ -23,11 +23,10 @@ export default class CatalogPage extends PageManager {
     }
 
     onSortBySubmit(event, currentTarget) {
-        const url = Url.parse(window.location.href, true);
-        Object.assign(url.query, urlUtils.parseQueryParams($(currentTarget).serialize().split('&')));
-        delete url.query.page;
+        const params = urlUtils.parseQueryParams($(currentTarget).serialize().split('&'));
+        const search = urlUtils.replaceQueryParams(window.location.search, params);
 
         event.preventDefault();
-        window.location = Url.format({ pathname: url.pathname, search: urlUtils.buildQueryString(url.query) });
+        window.location = Url.format({ pathname: window.location.pathname, search });
     }
 }

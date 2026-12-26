@@ -105,4 +105,49 @@ describe('search query encoding', () => {
             expect(parse(goToUrl.mock.calls[0][0])).toMatchObject({ search_query: query, min_price: '10' });
         });
     });
+
+    describe('keeping the rest of the address', () => {
+        const manyValues = Array.from({ length: 25 }, (_, i) => `brand[]=${i}`).join('&');
+        const filters = [manyValues, 'attr[x]=1', 'search_query=50%%20off', 'search_query=caf%E9'];
+
+        const sent = () => goToUrl.mock.calls[0][0].split('?')[1].split('&');
+
+        const filterByPrice = () => {
+            // the theme echoes the search query in a hidden field
+            const rangeForm = form('<input type="hidden" name="search_query" value="echo"><input name="min_price" value="10">');
+            const facetedSearch = { priceRangeValidator: { areAll: () => true } };
+
+            FacetedSearch.prototype.onRangeSubmit.call(facetedSearch, event, rangeForm);
+        };
+
+        it.each(filters)('should keep %p after a sort', (filter) => {
+            window.history.pushState({}, '', `/search.php?${filter}&page=3`);
+
+            FacetedSearch.prototype.onSortBySubmit(event, sortForm());
+
+            expect(sent()).toEqual([...filter.split('&'), 'sort=priceasc']);
+        });
+
+        it.each(filters)('should keep %p after a sort without faceted search', (filter) => {
+            const format = jest.spyOn(Url, 'format');
+            // jsdom does not implement the navigation that follows
+            jest.spyOn(console, 'error').mockImplementation(() => {});
+            window.history.pushState({}, '', `/search.php?${filter}&page=3`);
+
+            CatalogPage.prototype.onSortBySubmit(event, sortForm());
+
+            expect(format.mock.results[0].value).toEqual(`/search.php?${filter}&sort=priceasc`);
+        });
+
+        it.each(filters)('should keep %p and go to page 1 after a price filter', (filter) => {
+            window.history.pushState({}, '', `/search.php?${filter}&page=3`);
+
+            filterByPrice();
+
+            const expected = filter.startsWith('search_query=')
+                ? [filter, 'min_price=10']
+                : [...filter.split('&'), 'search_query=echo', 'min_price=10'];
+            expect(sent()).toEqual(expected);
+        });
+    });
 });
