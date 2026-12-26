@@ -139,6 +139,17 @@ describe('FacetedSearch', () => {
 
             expect(facetedSearch.refreshView).toHaveBeenCalled();
         });
+
+        it('should request the current page when the path starts with two slashes', () => {
+            urlUtils.getUrl.mockRestore();
+            window.history.pushState({}, '', `${window.location.origin}//sale/shoes?sort=newest`);
+
+            facetedSearch.updateView();
+
+            const [requested] = api.getPage.mock.calls[0];
+            expect(new URL(requested, window.location.href).href).toEqual(window.location.href);
+            window.history.pushState({}, '', '/');
+        });
     });
 
     describe('expandFacetItems', () => {
