@@ -149,5 +149,21 @@ describe('search query encoding', () => {
                 : [...filter.split('&'), 'search_query=echo', 'min_price=10'];
             expect(sent()).toEqual(expected);
         });
+
+        it('should replace a price whose name is percent-encoded in the address', () => {
+            window.history.pushState({}, '', '/search.php?min%5Fprice=1&color=red');
+
+            filterByPrice();
+
+            expect(sent()).toEqual(['color=red', 'search_query=echo', 'min_price=10']);
+        });
+
+        it('should set the search query when only another value cannot be decoded', () => {
+            window.history.pushState({}, '', '/search.php?brand=caf%E9');
+
+            filterByPrice();
+
+            expect(sent()).toEqual(['brand=caf%E9', 'search_query=echo', 'min_price=10']);
+        });
     });
 });
