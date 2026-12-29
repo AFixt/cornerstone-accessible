@@ -1,5 +1,5 @@
 <div class="form-field" id="{{id}}" data-validation="{{validation}}" {{#if private_id}}data-type="{{private_id}}"{{/if}}>
-    <label class="form-label" for="{{id}}">
+    <label class="form-label" for="{{id}}" id="{{id}}_label">
         {{label}}
         {{#if required}}
             <small>{{lang 'common.required' }}</small>
@@ -13,7 +13,7 @@
                     data-label="month"
                     data-input
                     aria-required="{{required}}"
-                    aria-labelledby="{{id}}"
+                    aria-labelledby="{{id}}_label"
                     aria-live="polite"
                     {{#if private_id}}data-field-type="{{private_id}}"{{/if}}
             >
@@ -27,7 +27,7 @@
                     data-label="day"
                     data-input
                     aria-required="{{required}}"
-                    aria-labelledby="{{id}}"
+                    aria-labelledby="{{id}}_label"
                     aria-live="polite"
                     {{#if private_id}}data-field-type="{{private_id}}"{{/if}}
             >
@@ -41,7 +41,7 @@
                     data-label="year"
                     data-input
                     aria-required="{{required}}"
-                    aria-labelledby="{{id}}"
+                    aria-labelledby="{{id}}_label"
                     aria-live="polite"
                     {{#if private_id}}data-field-type="{{private_id}}"{{/if}}
             >

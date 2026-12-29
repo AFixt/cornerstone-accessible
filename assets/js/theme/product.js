@@ -46,7 +46,6 @@ export default class Product extends PageManager {
 
         $('body').on('click', '[data-reveal-id="modal-review-form"]', () => {
             validator = review.registerValidation(this.context);
-            this.ariaDescribeReviewInputs($reviewForm);
         });
 
         $reviewForm.on('submit', () => {
@@ -59,16 +58,6 @@ export default class Product extends PageManager {
         });
 
         this.productReviewHandler();
-    }
-
-    ariaDescribeReviewInputs($form) {
-        $form.find('[data-input]').each((_, input) => {
-            const $input = $(input);
-            const msgSpanId = `${$input.attr('name')}-msg`;
-
-            $input.siblings('span').attr('id', msgSpanId);
-            $input.attr('aria-describedby', msgSpanId);
-        });
     }
 
     productReviewHandler() {
