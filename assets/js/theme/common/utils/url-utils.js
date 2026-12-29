@@ -5,7 +5,7 @@ const encodeKey = (key) => encodeURIComponent(key).replace(/%5B/g, '[').replace(
 const decodeFormValue = (value) => decodeURIComponent(value.replace(/\+/g, ' '));
 
 const urlUtils = {
-    getUrl: () => `${window.location.pathname}${window.location.search}`,
+    getUrl: () => `${window.location.origin}${window.location.pathname}${window.location.search}`,
 
     goToUrl: (url) => {
         window.history.pushState({}, document.title, url);
