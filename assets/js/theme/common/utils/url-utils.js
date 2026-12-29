@@ -19,7 +19,7 @@ const splitQuery = (search) => search.slice(1).split('&').filter(Boolean).map((p
 });
 
 const urlUtils = {
-    getUrl: () => `${window.location.pathname}${window.location.search}`,
+    getUrl: () => `${window.location.origin}${window.location.pathname}${window.location.search}`,
 
     goToUrl: (url) => {
         window.history.pushState({}, document.title, url);
