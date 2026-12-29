@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Draft
 - Handle the product tab hash in the page address safely as an id, and list `url` as a production dependency (AFPP-370) [#9](https://github.com/AFixt/cornerstone-accessible/pull/9)
 - Keep the search query unchanged when results are sorted or filtered by price (AFPP-371) [#8](https://github.com/AFixt/cornerstone-accessible/pull/8)
+- Go to page 1 after a price filter, and keep other filters in the address as written after a sort or a price filter (AFPP-374) [#11](https://github.com/AFixt/cornerstone-accessible/pull/11)
 - Request faceted search results by the full address of the current page (AFPP-373) [#12](https://github.com/AFixt/cornerstone-accessible/pull/12)
 
 ## 6.21.0 (07-21-2026)
